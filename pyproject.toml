@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isat"
+dynamic = ["version"]
+authors = [
+  { name = "ISAT Development Team" },
+]
+description = "Integrated Structural Analysis Toolkit — unified beam FEA and structural detail/connection checks"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+    "tabulate>=0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["isat*", "beam_fea*", "bolt_analysis*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "isat._version.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
