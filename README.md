@@ -14,7 +14,8 @@ isat/
 │   └── contracts.py       # PlanarLoad, SectionState, CheckResult, DetailCheck
 ├── beam/                  # Global 1D/2D FEA (Euler-Bernoulli & Timoshenko, static, modal, batch, reports)
 └── checks/                # Modular downstream detail & connection checks
-    └── bolt_group/        # 3D bolted-joint checks (Bruhn, Niu, MMPDS) + BoltJointCheck bridge
+    ├── bolt_group/        # 3D bolted-joint checks (Bruhn, Niu, MMPDS) + BoltJointCheck bridge
+    └── web_buckling/      # Flat-web buckling (Bruhn Ch. C5), strength & crippling + WebBucklingCheck bridge
 ```
 
 > **Backward Compatibility:** Legacy `import beam_fea` and `import bolt_analysis` namespaces are bundled as zero-overhead module aliases pointing directly to `isat`.
@@ -33,6 +34,12 @@ isat/
   - Direct + torsional in-plane shear and elastic or heel-line out-of-plane tension distribution.
   - Aerospace & structural checks: ISO 898-1 (`pitch`) and ASME B1.1 UN (`tpi`) stress areas, $R_s^a + R_t^b \le 1$ interaction, MMPDS $e/D$ bearing interpolation, and plate shear-out.
   - Works **standalone** with `JointLoad` or **attached** directly to a `BeamSolver` via `BoltJointCheck` (for support reactions or internal beam splices).
+- **Web Buckling, Strength & Crippling (`isat.checks.web_buckling`)**:
+  - Flat-web shear, bending, and compression buckling (Bruhn Ch. C5 / NACA TN 3781) for `IBeamSection`, `CChannelSection`, `BoxSection` (2 webs), and free-edge `TBeamSection` / `LSection` stems, with `simply_supported`, `clamped_flanges`, and `clamped` edge restraint.
+  - Bruhn Ch. C5 combined interaction (`interaction_method="bruhn_c5"`, default) reproducing §C5.9, §C5.10, and §C5.11 exactly, plus `polynomial` and `conservative_linear_normal` options.
+  - Johnson-Ostenfeld plasticity knockdown, shear yield / rupture and web-toe von Mises checks, optional post-buckling tension-field capacity, and concentrated-load web local yielding & crippling.
+  - Explicit `WebDesignFactors` with `buckling_basis="ultimate"` (no buckling below ultimate) or `"limit"` (no buckling below limit).
+  - Attach via `WebBucklingCheck` at a single station, per stiffener bay, or as a full-span envelope scan.
 - **Unified Batch Runs & Markdown Reports**:
   - Attached `DetailCheck` objects run automatically on every `solve_static()` and `solve_batch()` call, adding governing connection Safety Factors (`SF`) and Margins of Safety (`MoS`) to batch envelopes and embedding diagnostic plots and tables into generated Markdown reports.
 
@@ -111,8 +118,47 @@ print(result.report())
 
 ---
 
+## Web Buckling Check (Standalone & Attached)
+
+```python
+from isat import (
+    WebPanel, WebDesignFactors, WebBucklingCheck, BearingLoad,
+    analyze_web_panel, analyze_web_section, get_material, i_beam,
+)
+
+mat = get_material("aluminum_7075")
+
+# 1. Standalone flat panel (Bruhn Ch. C5): h_w = 300 mm, t_w = 1.6 mm, stiffeners @ 300 mm
+panel = WebPanel(height=300.0, thickness=1.6, length=300.0)
+res = analyze_web_panel(panel, mat, f_s=45.0, f_b=60.0,
+                        edge_restraint="clamped_flanges",
+                        factors=WebDesignFactors(ultimate=1.5, buckling_basis="ultimate"))
+print(res.report())
+
+# 2. Section-level check from internal forces (N, V, M) + concentrated bearing load
+sec = i_beam(flange_width=90, total_height=260, web_thickness=2.5, flange_thickness=10)
+res = analyze_web_section(sec, mat, V=25_000.0, M=8.0e6, panel_length=400.0,
+                          bearing_loads=[BearingLoad(P=25_000.0, bearing_length=50.0, location="end")])
+
+# 3. Attached to a BeamSolver: per stiffener bay, single station, or full-span envelope
+solver.attach_check(WebBucklingCheck(name="Spar Web Bays",
+                                     stiffener_positions=[0, 400, 800, 1200, 1500],
+                                     bearing_length=50.0))
+```
+
+---
+
 ## Running Tests
 
 ```bash
 pytest -v
 ```
+
+---
+
+## Documentation
+
+- [THEORY.md](THEORY.md) — beam FEA, CLT, and web buckling theory.
+- [CHANGELOG.md](CHANGELOG.md) — release history.
+- [AGENTS.md](AGENTS.md) — project-wide conventions (signs, units, `sf`/`mos`, check-module contracts).
+- [examples/README.md](examples/README.md) — runnable examples.

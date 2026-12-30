@@ -3,11 +3,11 @@ isat.checks
 ===========
 Downstream structural detail and connection analysis modules:
 - ``bolt_group``: Bolted joints, end-plates, base-plates, and splices
-- *(Roadmap)* ``web_buckling``: Web shear buckling, local yielding, and crippling
+- ``web_buckling``: Flat-web buckling (Bruhn Ch. C5), local yielding, and crippling
 - *(Roadmap)* ``web_cutout``: Perforated webs, Vierendeel tee bending, and local buckling
 """
 
-from . import bolt_group
+from . import bolt_group, web_buckling
 from .bolt_group import (
     FASTENER_MATERIALS,
     KSI,
@@ -30,9 +30,29 @@ from .bolt_group import (
     load_from_beam_reaction,
     plot_joint,
 )
+from .web_buckling import (
+    BearingLoad,
+    WebBucklingCheck,
+    WebBucklingResult,
+    WebDesignFactors,
+    WebGeometry,
+    WebPanel,
+    WebSpanResult,
+    analyze_web_panel,
+    analyze_web_section,
+    apply_plasticity,
+    bending_buckling_coeff,
+    buckling_interaction_sf,
+    check_beam_web_buckling,
+    compression_buckling_coeff,
+    extract_web_geometry,
+    plot_web_buckling,
+    shear_buckling_coeff,
+)
 
 __all__ = [
     "bolt_group",
+    "web_buckling",
     "BoltPattern",
     "JointLoad",
     "BoltLoads",
@@ -53,4 +73,21 @@ __all__ = [
     "check_beam_support",
     "check_beam_splice",
     "BoltJointCheck",
+    "WebDesignFactors",
+    "WebPanel",
+    "WebGeometry",
+    "BearingLoad",
+    "WebBucklingResult",
+    "WebSpanResult",
+    "extract_web_geometry",
+    "shear_buckling_coeff",
+    "compression_buckling_coeff",
+    "bending_buckling_coeff",
+    "apply_plasticity",
+    "buckling_interaction_sf",
+    "analyze_web_panel",
+    "analyze_web_section",
+    "plot_web_buckling",
+    "check_beam_web_buckling",
+    "WebBucklingCheck",
 ]

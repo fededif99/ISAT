@@ -1,6 +1,6 @@
 # Theoretical Manual and Reference
 
-This document provides the theoretical foundation for **ISAT** (`isat.beam` & `isat.core`), tailored for aerospace, mechanical, and naval engineering applications. It covers governing physics, finite element discretization, and numerical implementation details.
+This document provides the theoretical foundation for **ISAT** (`isat.beam`, `isat.core`, and `isat.checks.web_buckling`), tailored for aerospace, mechanical, and naval engineering applications. It covers governing physics, finite element discretization, and numerical implementation details.
 
 ---
 
@@ -194,9 +194,70 @@ Calculated in local material coordinates $(1, 2, 12)$ and standardized on **Safe
 
 ---
 
-## 6. Validation References
+## 6. Flat-Web Buckling & Strength (`isat.checks.web_buckling`)
+
+Thin beam and spar webs are checked as flat rectangular plates of clear height $h_w$, thickness $t_w$, and stiffener spacing $a$ (aspect ratio $\alpha = a/h_w$; $a = \infty$ when unstiffened), following Bruhn Chapter C5 and Gerard & Becker (NACA TN 3781).
+
+### 6.1 Elastic Critical Stress
+
+$$F_{cr,e} = k \, \frac{\pi^2 E}{12(1-\nu^2)} \left(\frac{t_w}{h_w}\right)^2$$
+
+| Coefficient | Simply supported (4 edges) | Long-panel limit |
+| --- | --- | --- |
+| Shear $k_s$ | $5.34 + 4/\alpha^2$ ($\alpha \ge 1$); $4.0 + 5.34/\alpha^2$ ($\alpha < 1$) | 5.34 |
+| Compression $k_c$ | $4.0$ ($\alpha \ge 1$); $(\alpha + 1/\alpha)^2$ ($\alpha < 1$) | 4.00 |
+| Bending $k_b$ | $23.9$ ($\alpha \ge 0.683$); short-panel fit below | 23.9 |
+
+Clamped and clamped-flange restraints raise the long-panel limits to $k_s = 8.98$, $k_c = 6.97$, and $k_b = 39.6$. Free-edge stems (T-beam web, angle leg) use $k_c = 0.425$ (SS) or $1.277$ (clamped). The `clamped_flanges` shear curve and the short-panel bending fit are smooth curve fits to Bruhn Fig. C5.11 / C5.14 and should be confirmed against the source charts for final sizing.
+
+### 6.2 Plasticity
+
+Inelastic buckling uses a Johnson-Ostenfeld knockdown by default (with $F_{lim} = F_{cy}$ for normal stress, $F_{sy}$ for shear):
+
+$$F_{cr} = \begin{cases} F_{cr,e} & F_{cr,e} \le 0.5\,F_{lim} \\ F_{lim}\left(1 - \dfrac{F_{lim}}{4 F_{cr,e}}\right) & F_{cr,e} > 0.5\,F_{lim} \end{cases}$$
+
+### 6.3 Combined Loading — Bruhn Ch. C5 Interaction
+
+With stress ratios $R_c = f_c/F_{ccr}$, $R_b = f_b/F_{bcr}$, $R_s = f_s/F_{scr}$ (factored demand), Bruhn gives the pairwise boundaries:
+
+- §C5.9 compression + bending: $R_c + R_b^{1.75} = 1$
+- §C5.10 bending + shear: $R_b^2 + R_s^2 = 1$
+- §C5.11 compression + shear: $R_c + R_s^2 = 1 \;\Rightarrow\; \mathrm{SF} = \dfrac{2}{R_c + \sqrt{R_c^2 + 4R_s^2}}$
+
+Bruhn presents the three-way case (§C5.12, Fig. C5.19) as charts only. ISAT's default `bruhn_c5` method uses the following surface, which reduces exactly to all three pairwise boundaries and gives elliptical constant-$R_c$ contours in the $(R_b, R_s)$ plane:
+
+$$\frac{(kR_b)^2}{(1 - kR_c)^{2/1.75}} + \frac{(kR_s)^2}{1 - kR_c} = 1, \qquad \mathrm{SF} = k, \quad \mathrm{MoS} = k - 1$$
+
+> **Note**: The three-way surface is an interpolation consistent with the C5 boundaries, not an equation printed in Bruhn. Validate against Fig. C5.19 for critical applications, or use `interaction_method="conservative_linear_normal"` ($[(R_c + R_b)^2 + R_s^2]^{-1/2}$).
+
+### 6.4 Section Stresses
+
+From beam internal forces $(N, V, M)$, the clear-web edge stresses (compression positive) are $\sigma = -N/A + M y / I$ at $y_{web,top}$ and $y_{web,bot}$. The mean is taken as $f_c$ and half the difference as $f_b$; average web shear is $f_s = V / (n_{webs} h_w t_w)$, with peak shear $VQ/(I\,n_{webs} t_w)$ used for the shear yield check.
+
+### 6.5 Strength, Post-Buckling & Concentrated Loads
+
+- **Shear yield (limit)** $F_{sy} = F_{ty}/\sqrt{3}$ unless overridden; **shear rupture (ultimate)** $F_{su}$ (default estimate $0.6\,F_{tu}$ with a report note).
+- **Web-toe von Mises (limit)**: $\sqrt{\sigma^2 + 3\tau^2} \le F_{ty}$ at flange-web junctions.
+- **Tension field (optional, ultimate)**: for stiffened panels with $\alpha \le 3$, $F_{s,tf} = F_{sy}\left[C_v + \dfrac{1 - C_v}{1.15\sqrt{1 + \alpha^2}}\right]$, $C_v = \min(F_{scr}/F_{sy}, 1)$.
+- **Web local yielding (limit)**: $R = F_{ty}\,t_w\,(l_b + c\,t_f)$, $c = 5$ interior / $2.5$ end.
+- **Web crippling (ultimate)**: AISC 360 J10.3 dimensionless form (interior vs. end, $l_b/d$ branches).
+
+### 6.6 Design Factors
+
+`WebDesignFactors` applies $k_{ult}$ (default 1.5) to ultimate checks and $k_{yield}$ to limit checks. `buckling_basis="ultimate"` requires no initial buckling below ultimate load; `"limit"` permits buckling above limit load while collapse, rupture, and crippling remain checked at ultimate.
+
+### 6.7 References
+
+1. E. F. Bruhn, *Analysis and Design of Flight Vehicle Structures*, Ch. C5 (flat sheet buckling) and Ch. C11 (tension field webs).
+2. G. Gerard & H. Becker, *Handbook of Structural Stability, Part I — Buckling of Flat Plates*, NACA TN 3781, 1957.
+3. AISC 360, *Specification for Structural Steel Buildings*, Ch. G (shear) and J10 (concentrated forces).
+
+---
+
+## 7. Validation References
 
 Verified against industry-standard benchmarks:
 
 1. **Roark's Formulas for Stress and Strain**: Analytical deflection of aerospace-grade sections.
 2. **Timoshenko, Vibration Problems in Engineering**: Exact solutions for shaft critical speeds.
+3. **Bruhn Ch. C5**: Pairwise flat-plate interaction boundaries (§C5.9–C5.11) in `tests/test_web_buckling.py`.
