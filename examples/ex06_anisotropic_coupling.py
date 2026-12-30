@@ -4,8 +4,7 @@ examples/ex06_anisotropic_coupling.py
 Demonstrates bend-extension coupling in asymmetric composite beams.
 """
 
-from beam_fea import BeamSolver, Mesh, BoundaryConditionSet, LoadCase, rectangular
-from beam_fea.composites import Ply, Laminate
+from isat import BeamSolver, Mesh, BoundaryConditionSet, LoadCase, Ply, Laminate, rectangular
 import numpy as np
 
 def run_coupling_demo():

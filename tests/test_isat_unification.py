@@ -260,7 +260,16 @@ def test_backward_compatible_shims():
     assert beam_fea.BeamSolver is isat.BeamSolver
     assert bolt_analysis.analyze_joint is analyze_joint
     assert bolt_analysis.JointLoad is JointLoad
+    from beam_fea import diagrams as legacy_diagrams
+    from beam_fea.composites import Ply as LegacyPly
     from beam_fea.failure_criteria import VonMisesCriterion as LegacyVM
+    from beam_fea.mesh import Mesh as LegacyMesh
     from bolt_analysis.beam_fea_integration import check_beam_support as LegacyBridge
+    from bolt_analysis.pattern import BoltPattern as LegacyPattern
+    assert beam_fea.solver.BeamSolver is isat.BeamSolver
+    assert legacy_diagrams is isat.beam.diagrams
+    assert LegacyMesh is isat.Mesh
+    assert LegacyPly is isat.Ply
     assert LegacyVM is isat.VonMisesCriterion
     assert LegacyBridge is check_beam_support
+    assert LegacyPattern is BoltPattern

@@ -13,17 +13,17 @@ def get_package_info():
         try:
             import pip._vendor.tomli as toml # Fallback to pip's tomli
         except ImportError:
-            return "beam-fea", "beam_fea" # Static fallback
+            return "isat", "isat" # Static fallback
 
     try:
         with open("pyproject.toml", "rb") as f:
             data = toml.load(f)
-            name = data.get("project", {}).get("name", "beam-fea")
+            name = data.get("project", {}).get("name", "isat")
             # Usually module is name with underscore
             module = name.replace("-", "_")
             return name, module
     except Exception:
-        return "beam-fea", "beam_fea"
+        return "isat", "isat"
 
 def clean_install():
     package_name, module_name = get_package_info()
@@ -58,12 +58,15 @@ def clean_install():
         print(f"  - Searching: {sp}")
         try:
             for entry in sp_path.iterdir():
-                # Look for beam_fea*.dist-info or beam-fea*.egg-info
+                # Look for isat*.dist-info or legacy beam_fea*/beam-fea* metadata
                 name_low = entry.name.lower()
-                is_beam = name_low.startswith(module_name) or name_low.startswith(package_name)
+                is_pkg = any(
+                    name_low.startswith(prefix)
+                    for prefix in (module_name, package_name, "beam_fea", "beam-fea")
+                )
                 is_meta = entry.suffix in ['.dist-info', '.egg-info']
                 
-                if entry.is_dir() and is_beam and is_meta:
+                if entry.is_dir() and is_pkg and is_meta:
                     print(f"    [REMOVE] Found stale metadata: {entry.name}")
                     try:
                         shutil.rmtree(entry)
@@ -85,7 +88,7 @@ def clean_install():
     print("\nStep 4: Verifying final version...")
     try:
         # We use a subprocess to avoid issues with already-loaded modules in this process
-        check_cmd = [sys.executable, "-c", "import beam_fea; print(beam_fea.__version__)"]
+        check_cmd = [sys.executable, "-c", "import isat; print(isat.__version__)"]
         ver = subprocess.check_output(check_cmd, text=True).strip()
         print(f"  - Final Reported Version: {ver}")
     except Exception as e:

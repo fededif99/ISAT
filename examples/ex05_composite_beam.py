@@ -4,9 +4,19 @@ examples/ex05_composite_beam.py
 Example of using Classical Laminate Theory (CLT) to model a composite beam.
 """
 
-from beam_fea import BeamSolver, Mesh, BoundaryConditionSet, LoadCase, rectangular
-from beam_fea.composites import Ply, Laminate
-from beam_fea.failure_criteria import TsaiWuCriterion, MaximumStressCriterion
+from isat import (
+    BeamSolver,
+    BoundaryConditionSet,
+    Laminate,
+    LoadCase,
+    MaximumStressCriterion,
+    Mesh,
+    Ply,
+    PropertySet,
+    TsaiWuCriterion,
+    rectangular,
+)
+from isat.beam.post_processing import StressEngine
 import numpy as np
 
 def run_composite_analysis():
@@ -68,7 +78,6 @@ def run_composite_analysis():
     sec_mid = rectangular(width=50, height=h)
 
     # Create PropertySet collector
-    from beam_fea import PropertySet
     p_set = PropertySet()
     
     # Apply sandwich material everywhere
@@ -107,7 +116,6 @@ def run_composite_analysis():
     solver.calculate_stresses(num_x_points=100, num_y_points=int(lam.total_thickness*2)) # Double points for fine resolution
     
     # We want to check the stress right in the middle where bending is maximum (Element 25, Station 0 which is left side of elem)
-    from beam_fea.post_processing import StressEngine
     peak_element_id = 25 
     
     # get_ply_stresses returns a list of dictionaries for each ply at a specific station index

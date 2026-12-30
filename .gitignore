@@ -10,6 +10,7 @@ dist/
 # Reports & Visualization
 **/*_images/
 examples/*.md
+examples/*.csv
 !examples/README.md
 
 # Generated example/batch run outputs (not source)

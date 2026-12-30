@@ -24,7 +24,7 @@ This example demonstrates:
 - Critical speed determination
 """
 
-from beam_fea import (
+from isat import (
     BeamSolver, Mesh, get_material, 
     BoundaryConditionSet, circular
 )

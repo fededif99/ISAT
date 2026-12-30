@@ -20,7 +20,7 @@ This example demonstrates:
 
 import os
 
-from beam_fea import (
+from isat import (
     BeamSolver, Mesh, get_material, 
     LoadCase, BoundaryConditionSet, hollow_circular
 )

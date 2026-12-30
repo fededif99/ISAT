@@ -14,7 +14,7 @@ Cases:
 
 import numpy as np
 
-from beam_fea import BeamSolver, Mesh, Material, rectangular, LoadCase, BoundaryConditionSet
+from isat import BeamSolver, Mesh, Material, rectangular, LoadCase, BoundaryConditionSet
 
 def header(title):
     print(f"\n{'='*70}")

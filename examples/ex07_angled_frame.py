@@ -1,5 +1,5 @@
 
-from beam_fea import BeamSolver, Mesh, get_material, rectangular, BoundaryConditionSet, LoadCase
+from isat import BeamSolver, Mesh, get_material, rectangular, BoundaryConditionSet, LoadCase
 import os
 import numpy as np
 

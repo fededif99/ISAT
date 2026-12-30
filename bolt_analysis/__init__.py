@@ -1,5 +1,8 @@
 """Backward-compatible ``bolt_analysis`` namespace backed by ``isat.checks.bolt_group``."""
 
+import importlib
+import sys
+
 from isat.checks.bolt_group import (
     FASTENER_MATERIALS,
     KSI,
@@ -45,3 +48,19 @@ __all__ = [
     "check_beam_splice",
     "BoltJointCheck",
 ]
+
+_SUBMODULE_ALIASES = {
+    "beam_bridge": "isat.checks.bolt_group.beam_bridge",
+    "beam_fea_integration": "isat.checks.bolt_group.beam_bridge",
+    "distribution": "isat.checks.bolt_group.distribution",
+    "fasteners": "isat.checks.bolt_group.fasteners",
+    "joint": "isat.checks.bolt_group.joint",
+    "loads": "isat.checks.bolt_group.loads",
+    "pattern": "isat.checks.bolt_group.pattern",
+    "plotting": "isat.checks.bolt_group.plotting",
+}
+
+for _alias, _target in _SUBMODULE_ALIASES.items():
+    _mod = importlib.import_module(_target)
+    sys.modules[f"{__name__}.{_alias}"] = _mod
+    globals()[_alias] = _mod

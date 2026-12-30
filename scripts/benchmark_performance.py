@@ -14,7 +14,7 @@ Compares performance across different mesh sizes.
 import time
 import numpy as np
 
-from beam_fea import BeamSolver, Mesh, get_material, rectangular, LoadCase, BoundaryConditionSet
+from isat import BeamSolver, Mesh, get_material, rectangular, LoadCase, BoundaryConditionSet
 
 def run_benchmark(num_elements):
     print(f"\nBenchmark: {num_elements} elements")

@@ -23,15 +23,13 @@ import numpy as np
 # ROOT is used for defining OUTPUT_ROOT
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
-from beam_fea import (
+from isat import (
     BeamSolver, Mesh, Material, get_material,
-    LoadCase, BoundaryConditionSet
-)
-from beam_fea.cross_sections import (
+    LoadCase, BoundaryConditionSet,
     rectangular, i_beam, c_channel, box as box_section,
-    circular, hollow_circular, t_beam, l_section
+    circular, hollow_circular, t_beam, l_section,
+    Ply, Laminate,
 )
-from beam_fea.composites import Ply, Laminate
 
 OUTPUT_ROOT = os.path.join(ROOT, 'visual_stress_tests')
 os.makedirs(OUTPUT_ROOT, exist_ok=True)

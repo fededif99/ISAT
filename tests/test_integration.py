@@ -121,6 +121,19 @@ class TestSimpleBeamAnalysis:
         )
         assert frequencies[0] == pytest.approx(f1_exact, rel=1e-3)
 
+    def test_modal_mass_participation_convergence(self):
+        """Verify cantilever modal mass participation sums to >80% across 20 modes."""
+        mesh = Mesh.from_path([(0, 0), (1000.0, 0)], elements_per_segment=50)
+        solver = BeamSolver(mesh, get_material('steel'), rectangular(50, 50), element_type='euler')
+        bc = BoundaryConditionSet("Cantilever")
+        bc.fixed_support(0)
+
+        solver.solve_modal(bc, num_modes=20)
+        part = solver.last_modal_participation
+        assert part["total_mass_y"] > 0.0
+        cum_y = sum(m["percent_y"] for m in part["modes"])
+        assert cum_y > 0.80
+
 
 class TestDistributedLoad:
     """Test distributed loads"""

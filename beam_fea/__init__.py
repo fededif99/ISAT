@@ -1,5 +1,8 @@
 """Backward-compatible ``beam_fea`` namespace backed by ``isat``."""
 
+import importlib
+import sys
+
 from isat._version import __version__
 from isat.beam import (
     BatchProcessor,
@@ -98,3 +101,35 @@ __all__ = [
     "BeamReportGenerator", "BatchReportGenerator",
     "BeamSolver",
 ]
+
+_SUBMODULE_ALIASES = {
+    "_version": "isat._version",
+    "analysis": "isat.beam.analysis",
+    "assembly": "isat.beam.assembly",
+    "batch": "isat.beam.batch",
+    "batch_report": "isat.beam.batch_report",
+    "boundary_conditions": "isat.beam.boundary_conditions",
+    "composites": "isat.core.composites",
+    "contracts": "isat.core.contracts",
+    "cross_sections": "isat.core.cross_sections",
+    "diagrams": "isat.beam.diagrams",
+    "element_matrices": "isat.beam.element_matrices",
+    "failure_criteria": "isat.core.failure_criteria",
+    "loads": "isat.beam.loads",
+    "materials": "isat.core.materials",
+    "mesh": "isat.beam.mesh",
+    "modal_analysis": "isat.beam.modal_analysis",
+    "plot_style": "isat.core.plot_style",
+    "post_processing": "isat.beam.post_processing",
+    "properties": "isat.beam.properties",
+    "report_generator": "isat.beam.report_generator",
+    "solver": "isat.beam.solver",
+    "static_analysis": "isat.beam.static_analysis",
+    "units": "isat.core.units",
+    "visualizer": "isat.beam.visualizer",
+}
+
+for _alias, _target in _SUBMODULE_ALIASES.items():
+    _mod = importlib.import_module(_target)
+    sys.modules[f"{__name__}.{_alias}"] = _mod
+    globals()[_alias] = _mod

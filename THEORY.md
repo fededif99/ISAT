@@ -1,6 +1,6 @@
 # Theoretical Manual and Reference
 
-This document provides the theoretical foundation for the **Beam FEA** package, tailored for aerospace, mechanical, and naval engineering applications. It covers governing physics, finite element discretization, and numerical implementation details.
+This document provides the theoretical foundation for **ISAT** (`isat.beam` & `isat.core`), tailored for aerospace, mechanical, and naval engineering applications. It covers governing physics, finite element discretization, and numerical implementation details.
 
 ---
 
@@ -108,20 +108,11 @@ This ensures that shear force $V(x)$ and bending moment $M(x)$ diagrams are accu
 
 ---
 
-## 5. Validation References
-
-Verified against industry-standard benchmarks:
-
-1. **Roark's Formulas for Stress and Strain**: Analytical deflection of aerospace-grade sections.
-2. **Timoshenko, Vibration Problems in Engineering**: Exact solutions for shaft critical speeds.
-
----
-
-## 3. Classical Laminate Theory (CLT) & Composite Beams
+## 5. Classical Laminate Theory (CLT) & Composite Beams
 
 The package supports composite beams modelled via **Classical Laminate Theory** (CLT), following Jones (1999) and Reddy (2003).
 
-### 3.1 Ply-Level Reduced Stiffness
+### 5.1 Ply-Level Reduced Stiffness
 
 For an orthotropic ply in plane stress, the reduced stiffness matrix $[Q]$ is (Jones §2.4):
 
@@ -129,7 +120,7 @@ $$Q_{11} = \frac{E_1}{1 - \nu_{12}\nu_{21}}, \quad Q_{22} = \frac{E_2}{1 - \nu_{
 
 where $\nu_{21} = \nu_{12} E_2 / E_1$. For a ply at angle $\theta$ the transformed matrix $[\bar{Q}]$ is computed via standard trigonometric transformation (Jones §2.9).
 
-### 3.2 ABD Matrix (Jones §4.2)
+### 5.2 ABD Matrix (Jones §4.2)
 
 For a laminate with $n$ plies spanning $z \in [-t/2, t/2]$:
 
@@ -143,7 +134,7 @@ $$D_{ij} = \frac{1}{3}\sum_k \bar{Q}_{ij}^{(k)}(z_k^3 - z_{k-1}^3)$$
 
 The constitutive relation is: $\{N, M\} = [ABD]\{\varepsilon^0, \kappa\}$.
 
-### 3.3 Effective Engineering Properties (MIT OCW 16.20)
+### 5.3 Effective Engineering Properties (MIT OCW 16.20)
 
 All effective moduli are derived from the **compliance matrix** $[a] = [A]^{-1}$ to correctly handle off-axis and unbalanced laminates:
 
@@ -157,14 +148,14 @@ $$E_b = \frac{12}{[ABD]^{-1}_{[3,3]} \cdot t^3}$$
 
 This captures B-D coupling for asymmetric laminates.
 
-### 3.4 Narrow vs. Wide Beam Assumptions
+### 5.4 Narrow vs. Wide Beam Assumptions
 
 The choice of effective stiffness parameters depends on the beam's cross-sectional aspect ratio:
 
 - **Wide Beam** (Plate-like, $\varepsilon_y = 0$): Stiffness terms $A_{11}$ and $D_{11}$ are used directly.
 - **Narrow Beam** (1D Beam-like, $\sigma_y = 0$): Compliance terms $a_{11}$ and $d_{11}$ (from $[ABD]^{-1}$) are used to account for the zero-stress boundary condition on the free edges.
 
-### 3.5 Unified Stiffness Architecture
+### 5.5 Unified Stiffness Architecture
 
 All element matrices are derived from a unified coupled Timoshenko formulation:
 
@@ -178,7 +169,7 @@ The element stiffness matrix $k_{local}$ is assembled from:
 2. **Timoshenko bending sub-matrix**: Standard $\phi$-corrected form with $\phi = 12EI/(GA_s L^2)$.
 3. **Coupling kernel**: $\frac{ES}{L}(u_2-u_1)(\theta_2-\theta_1)$ accounting for $B_{11}$ effects.
 
-### 3.6 Transverse Shear Stress Recovery ($\tau_{xz}$)
+### 5.6 Transverse Shear Stress Recovery ($\tau_{xz}$)
 
 Out-of-plane shear stress is recovered by integrating the 3D equilibrium equation layer-wise through the thickness $z$:
 
@@ -186,7 +177,7 @@ $$\frac{\partial \sigma_x}{\partial x} + \frac{\partial \tau_{xz}}{\partial z} =
 
 where $\frac{\partial \sigma_x}{\partial x}$ is derived from the rate of change of mid-plane strains $\{\frac{\partial \varepsilon^0}{\partial x}, \frac{\partial \kappa}{\partial x}\}$ which are related to the axial load rate $dN/dx$ and shear force $V = dM/dx$.
 
-### 3.7 Composite Failure Criteria
+### 5.7 Composite Failure Criteria
 
 Calculated in local material coordinates $(1, 2, 12)$ and standardized on **Safety Factor (SF)**:
 
@@ -194,9 +185,18 @@ Calculated in local material coordinates $(1, 2, 12)$ and standardized on **Safe
 2. **Tsai-Hill**: $SF = 1 / \sqrt{\left(\frac{\sigma_1}{X}\right)^2 - \frac{\sigma_1\sigma_2}{X^2} + \left(\frac{\sigma_2}{Y}\right)^2 + \left(\frac{\tau_{12}}{S}\right)^2 + \left(\frac{\tau_{13}}{S_{13}}\right)^2 + \left(\frac{\tau_{23}}{S_{23}}\right)^2}$
 3. **Tsai-Wu**: Evaluated as the positive root of the failure tensor polynomial to determine the critical $SF$.
 
-### 3.8 References
+### 5.8 Composite References
 
 1. R. M. Jones, *Mechanics of Composite Materials*, 2nd ed., 1999.
 2. J. N. Reddy, *Mechanics of Laminated Composite Plates and Shells*, 2003.
 3. L. P. Kollár & G. S. Springer, *Mechanics of Composite Structural Elements*, 2003.
 4. MIT OCW 16.20 Structural Mechanics — CLT lecture notes.
+
+---
+
+## 6. Validation References
+
+Verified against industry-standard benchmarks:
+
+1. **Roark's Formulas for Stress and Strain**: Analytical deflection of aerospace-grade sections.
+2. **Timoshenko, Vibration Problems in Engineering**: Exact solutions for shaft critical speeds.
