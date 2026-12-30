@@ -2,6 +2,17 @@
 
 All notable changes to **ISAT (Integrated Structural Analysis Toolkit)** are documented in this file.
 
+## [v0.3.0] - 2026-12-31
+
+### Added — Phase 3B: `isat.checks.web_cutout`
+
+- **Perforated web geometry & reinforcement**: `CutoutGeometry` (`circular`, `rectangular` with `corner_radius`, and `slot` openings, supporting eccentric `offset_y`, multi-opening `center_spacing`, and `flange_width_45` formed flanges) and `CutoutReinforcement` (two-sided or one-sided horizontal stiffener bars).
+- **Vierendeel Tee mechanics**: Exact piecewise-rectangular net Tee elastic and plastic properties (`TeeSectionProps`, `Z_plastic`), primary force equilibrium (`N_top + N_bot == N`, moment preserved about gross centroid), coupled flexural + Timoshenko shear distribution across `a_eff = a_0 - 1.10 * r_c`, corner von Mises yield, and Darwin / AISC DG2 cubic plastic `M-V-N` interaction.
+- **Stability, `K_t` & aerospace lightening holes**: Tee-stem local compression buckling (free-edge Bruhn Ch. C5 vs. reinforced/flanged support), elastic hole stress-concentration screening (`Kt_normal`, `Kt_shear`, optional `check_kt_yield`), multi-opening web-post horizontal shear & buckling, and Bruhn Ch. C10 §C10.18 Eq. (C10.18) (Kuhn NACA ARR L-323) shear collapse for 45°-flanged circular lightening holes.
+- **Profiles**: `IBeamSection` (incl. AISC W-shapes), `CChannelSection`, and `BoxSection` (2 webs); unsupported profiles and flange-penetrating cutouts fail explicitly.
+- **BeamSolver integration & plotting**: `check_beam_web_cutout()`, attachable `WebCutoutCheck(DetailCheck)` (single opening, array of openings, or heterogeneous list with auto-inferred nearest-neighbor web-post spacing), and two-panel `plot_web_cutout()` elevation schematic + utilization bars.
+- **Tests**: `tests/test_web_cutout.py` (equilibrium, `a_eff`, reinforcement, web-post, Bruhn §C10.18, `K_t`, 5-preset unit invariance, unified Phase 1–3 `BeamSolver`/report integration).
+
 ## [v0.2.0] - 2026-12-30
 
 ### Added — Phase 3A: `isat.checks.web_buckling`

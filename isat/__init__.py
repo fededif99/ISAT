@@ -84,6 +84,17 @@ from .checks import (
     plot_web_buckling,
     check_beam_web_buckling,
     WebBucklingCheck,
+    web_cutout,
+    CutoutDesignFactors,
+    CutoutGeometry,
+    CutoutReinforcement,
+    TeeSectionProps,
+    WebCutoutResult,
+    WebCutoutSpanResult,
+    analyze_web_cutout,
+    plot_web_cutout,
+    check_beam_web_cutout,
+    WebCutoutCheck,
 )
 from .core import (
     AISC_W_SHAPES,
@@ -146,6 +157,7 @@ __all__ = [
     "checks",
     "bolt_group",
     "web_buckling",
+    "web_cutout",
     # Units
     "UnitSystem",
     "get_unit_system",
@@ -266,4 +278,15 @@ __all__ = [
     "plot_web_buckling",
     "check_beam_web_buckling",
     "WebBucklingCheck",
+    # Web Cutout Checks
+    "CutoutDesignFactors",
+    "CutoutGeometry",
+    "CutoutReinforcement",
+    "TeeSectionProps",
+    "WebCutoutResult",
+    "WebCutoutSpanResult",
+    "analyze_web_cutout",
+    "plot_web_cutout",
+    "check_beam_web_cutout",
+    "WebCutoutCheck",
 ]

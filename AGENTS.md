@@ -6,7 +6,7 @@ These invariants apply across every module, check, test, and script in **ISAT (I
 
 - **`isat.core`**: Domain-agnostic engineering primitives (`units`, `materials`, `cross_sections`, `composites`, `failure_criteria`, `plot_style`, `contracts`). Must **never** import from `isat.beam` or `isat.checks`.
 - **`isat.beam`**: 1D/2D planar Euler-Bernoulli and Timoshenko FEA solver, internal force/stress recovery, batch runner, and Markdown report generators. Communicates with downstream checks strictly through `isat.core.contracts` (`PlanarLoad`, `SectionState`, `CheckResult`, `DetailCheck`).
-- **`isat.checks.<module>`**: Modular downstream connection and detail checks (`bolt_group`, `web_buckling`, and planned `web_cutout`). Modules under `isat.checks` must not import from one another, and each must work both **standalone** and **attached** to `BeamSolver`.
+- **`isat.checks.<module>`**: Modular downstream connection and detail checks (`bolt_group`, `web_buckling`, `web_cutout`). Modules under `isat.checks` must not import from one another, and each must work both **standalone** and **attached** to `BeamSolver`.
 - **`beam_fea/` and `bolt_analysis/`**: Backward-compatibility shim packages (`__init__.py` only). Never add new logic or per-file stub modules here.
 
 ## 2. Sign, Axis & Reaction Conventions

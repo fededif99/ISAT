@@ -4,10 +4,10 @@ isat.checks
 Downstream structural detail and connection analysis modules:
 - ``bolt_group``: Bolted joints, end-plates, base-plates, and splices
 - ``web_buckling``: Flat-web buckling (Bruhn Ch. C5), local yielding, and crippling
-- *(Roadmap)* ``web_cutout``: Perforated webs, Vierendeel tee bending, and local buckling
+- ``web_cutout``: Perforated webs, Vierendeel tee bending, local buckling, and lightening holes
 """
 
-from . import bolt_group, web_buckling
+from . import bolt_group, web_buckling, web_cutout
 from .bolt_group import (
     FASTENER_MATERIALS,
     KSI,
@@ -49,10 +49,23 @@ from .web_buckling import (
     plot_web_buckling,
     shear_buckling_coeff,
 )
+from .web_cutout import (
+    CutoutDesignFactors,
+    CutoutGeometry,
+    CutoutReinforcement,
+    TeeSectionProps,
+    WebCutoutCheck,
+    WebCutoutResult,
+    WebCutoutSpanResult,
+    analyze_web_cutout,
+    check_beam_web_cutout,
+    plot_web_cutout,
+)
 
 __all__ = [
     "bolt_group",
     "web_buckling",
+    "web_cutout",
     "BoltPattern",
     "JointLoad",
     "BoltLoads",
@@ -90,4 +103,14 @@ __all__ = [
     "plot_web_buckling",
     "check_beam_web_buckling",
     "WebBucklingCheck",
+    "CutoutDesignFactors",
+    "CutoutGeometry",
+    "CutoutReinforcement",
+    "TeeSectionProps",
+    "WebCutoutResult",
+    "WebCutoutSpanResult",
+    "analyze_web_cutout",
+    "plot_web_cutout",
+    "check_beam_web_cutout",
+    "WebCutoutCheck",
 ]

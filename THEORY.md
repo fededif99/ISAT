@@ -1,6 +1,6 @@
 # Theoretical Manual and Reference
 
-This document provides the theoretical foundation for **ISAT** (`isat.beam`, `isat.core`, and `isat.checks.web_buckling`), tailored for aerospace, mechanical, and naval engineering applications. It covers governing physics, finite element discretization, and numerical implementation details.
+This document provides the theoretical foundation for **ISAT** (`isat.beam`, `isat.core`, `isat.checks.web_buckling`, and `isat.checks.web_cutout`), tailored for aerospace, mechanical, and naval engineering applications. It covers governing physics, finite element discretization, and numerical implementation details.
 
 ---
 
@@ -254,10 +254,50 @@ From beam internal forces $(N, V, M)$, the clear-web edge stresses (compression 
 
 ---
 
-## 7. Validation References
+## 7. Perforated Webs, Vierendeel Tee Analysis & Lightening Holes (`isat.checks.web_cutout`)
+
+Web openings (`circular`, `rectangular` with corner radius $r_c$, and elongated `slot`) split top-and-bottom flanged sections (`IBeamSection`, `CChannelSection`, `BoxSection`) into upper and lower net **Tee sections** separated by the cutout void.
+
+### 7.1 Net-Section Equilibrium & Tee Shear Split
+
+Using exact piecewise-rectangular integration (handling optional horizontal reinforcing bars additively), each Tee has area $A_i$, global centroid $y_i$, local inertia $I_i$, and equal-area plastic modulus $Z_{p,i}$. With net centroid $y_{\text{net}}$ and shifted moment $M_{\text{net}} = M + N y_{\text{net}}$ (under ISAT sign convention $N>0$ tension, $M>0$ sagging):
+
+$$N_i = A_i\left(\frac{N}{A_{\text{net}}} - \frac{M_{\text{net}}(y_i - y_{\text{net}})}{I_{\text{net}}}\right), \qquad M_{p,i} = M_{\text{net}}\frac{I_i}{I_{\text{net}}}$$
+
+Transverse shear $V$ divides between the upper and lower Tees by coupled Euler-Bernoulli flexural and Timoshenko shear compliance over the effective Vierendeel length $a_{0,\text{eff}} = a_0 - 1.10\,r_c$:
+
+$$C_i = \frac{a_{0,\text{eff}}^3}{12 E I_i} + \frac{a_{0,\text{eff}}}{G A_{\text{web},i}}, \qquad V_i = V \frac{1/C_i}{1/C_{\text{top}} + 1/C_{\text{bot}}}, \qquad M_{v,i} = \frac{|V_i|\,a_{0,\text{eff}}}{2}$$
+
+### 7.2 Vierendeel Strength, Stem Buckling & Stress Concentration ($K_t$)
+
+- **Net-section shear**: $V_i / A_{\text{web},i}$ checked against $F_{sy}$ (limit) and $F_{su}$ (ultimate).
+- **Corner von Mises yield (limit)**: combines primary + Vierendeel normal stress with average Tee shear at the cutout edge ($\sqrt{\sigma^2 + 3\tau^2} \le F_{ty}$).
+- **Plastic Vierendeel $M\text{–}V\text{–}N$ interaction (ultimate, Darwin / AISC DG2)**:
+  $$\left(\frac{|N_i|}{N_{\text{cap}}} + \frac{|M_{p,i}| + M_{v,i}}{M_{\text{cap}}}\right)^3 + \left(\frac{|V_i|}{V_{\text{cap}}}\right)^3 \le 1$$
+- **Tee-stem local compression buckling**: unreinforced free cutout edges use Bruhn Ch. C5 flange coefficients ($k_c = 0.425 + (s_{bk}/a_{\text{stem}})^2$ SS; $1.277 + (s_{bk}/a_{\text{stem}})^2$ clamped); stiffened/flanged openings use 4-edge supported plate coefficients, both with Johnson-Ostenfeld plasticity knockdown.
+- **Elastic $K_t$ screening**: circular holes use finite-width plate $K_{t,\text{normal}}(\lambda)$ and $K_{t,\text{shear}} = 4.0$; radiused rectangular/slot openings use elliptical-notch estimates $K_{t,n} = 1 + 2\sqrt{h_0/(2r_c)}$ and $K_{t,s} = 2 + 2\sqrt{(a_{0,\text{eff}} + h_0)/(4r_c)}$.
+
+### 7.3 Web-Post Checks & Bruhn §C10.18 Flanged Lightening Holes
+
+When center-to-center spacing $s_p$ is specified (or inferred across multiple openings on a `BeamSolver`), clear web post $c = s_p - a_0$ is checked for horizontal shear $V_p = |V| s_p / (y_{\text{top}} - y_{\text{bot}})$ (limit yield, ultimate rupture, and 4-edge SS shear buckling). For circular holes with formed $45^\circ$ flanges of width $B$ (`flange_width_45`), **Bruhn Ch. C10 §C10.18 Eq. (C10.18)** (Kuhn, NACA ARR L-323) is also evaluated:
+
+$$q_{\text{all}} = k\,t_w\left[f_{sh}\left(1 - \left(\frac{D}{h_w}\right)^2\right) + f_{sc}\sqrt{\frac{D}{h_w}}\right]\frac{c - 2B}{s_p}, \qquad k = 0.85 - 0.0006\frac{h_w}{t_w}$$
+
+*(Note: ISAT evaluates $f_{sh}$ and $f_{sc}$ via Johnson-plasticity-adjusted long-plate clamped-flange shear buckling stress, which is conservative relative to the empirical 24S-T collapsing curves in Bruhn Fig. C10.20.)*
+
+### 7.4 References
+
+1. E. F. Bruhn, *Analysis and Design of Flight Vehicle Structures*, Ch. C10 §C10.18 (flanged lightening holes) and Ch. D3 §D3.6 / §D3.15 (cutouts & corner radii).
+2. M. C.-Y. Niu, *Airframe Stress Analysis and Sizing*, Ch. 7 (cutouts & reinforced webs).
+3. D. Darwin, *Steel and Composite Beams with Web Openings*, AISC Design Guide 2, 1990.
+
+---
+
+## 8. Validation References
 
 Verified against industry-standard benchmarks:
 
 1. **Roark's Formulas for Stress and Strain**: Analytical deflection of aerospace-grade sections.
 2. **Timoshenko, Vibration Problems in Engineering**: Exact solutions for shaft critical speeds.
 3. **Bruhn Ch. C5**: Pairwise flat-plate interaction boundaries (§C5.9–C5.11) in `tests/test_web_buckling.py`.
+4. **Cutout equilibrium & Bruhn §C10.18**: Net-Tee statics, `a_eff`, `K_t`, and flanged-hole checks in `tests/test_web_cutout.py`.

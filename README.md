@@ -15,7 +15,8 @@ isat/
 ├── beam/                  # Global 1D/2D FEA (Euler-Bernoulli & Timoshenko, static, modal, batch, reports)
 └── checks/                # Modular downstream detail & connection checks
     ├── bolt_group/        # 3D bolted-joint checks (Bruhn, Niu, MMPDS) + BoltJointCheck bridge
-    └── web_buckling/      # Flat-web buckling (Bruhn Ch. C5), strength & crippling + WebBucklingCheck bridge
+    ├── web_buckling/      # Flat-web buckling (Bruhn Ch. C5), strength & crippling + WebBucklingCheck bridge
+    └── web_cutout/        # Perforated webs, Vierendeel Tees & lightening holes + WebCutoutCheck bridge
 ```
 
 > **Backward Compatibility:** Legacy `import beam_fea` and `import bolt_analysis` namespaces are bundled as zero-overhead module aliases pointing directly to `isat`.
@@ -40,6 +41,10 @@ isat/
   - Johnson-Ostenfeld plasticity knockdown, shear yield / rupture and web-toe von Mises checks, optional post-buckling tension-field capacity, and concentrated-load web local yielding & crippling.
   - Explicit `WebDesignFactors` with `buckling_basis="ultimate"` (no buckling below ultimate) or `"limit"` (no buckling below limit).
   - Attach via `WebBucklingCheck` at a single station, per stiffener bay, or as a full-span envelope scan.
+- **Perforated Web & Cutout Analysis (`isat.checks.web_cutout`)**:
+  - Supports `circular`, `rectangular` (with corner radius), and `slot` openings (centered or eccentric `offset_y`), optional horizontal reinforcing stiffeners (`CutoutReinforcement`), and adjacent web-post checks (`center_spacing`).
+  - Computes exact net-Tee elastic/plastic properties, coupled flexural + Timoshenko shear distribution, Vierendeel corner von Mises & cubic plastic `M-V-N` interaction, Tee-stem local buckling, elastic `K_t` stress-concentration screening, and Bruhn Ch. C10 §C10.18 45°-flanged circular lightening-hole shear collapse.
+  - Attach via `WebCutoutCheck` for a single cutout, array of identical holes, or heterogeneous spanwise list (auto-inferring web-post pitch).
 - **Unified Batch Runs & Markdown Reports**:
   - Attached `DetailCheck` objects run automatically on every `solve_static()` and `solve_batch()` call, adding governing connection Safety Factors (`SF`) and Margins of Safety (`MoS`) to batch envelopes and embedding diagnostic plots and tables into generated Markdown reports.
 
@@ -148,6 +153,30 @@ solver.attach_check(WebBucklingCheck(name="Spar Web Bays",
 
 ---
 
+## Web Cutout & Lightening-Hole Check (Standalone & Attached)
+
+```python
+from isat import (
+    CutoutGeometry, CutoutReinforcement, WebCutoutCheck,
+    analyze_web_cutout, get_material, i_beam,
+)
+
+mat = get_material("aluminum_7075")
+sec = i_beam(flange_width=90, total_height=260, web_thickness=3.2, flange_thickness=10)
+
+# 1. Standalone flanged circular lightening hole (Bruhn Ch. C10 §C10.18 + Vierendeel Tees)
+hole = CutoutGeometry.circular(diameter=140.0, center_spacing=300.0, flange_width_45=8.0)
+res = analyze_web_cutout(sec, mat, hole, V=25_000.0, M=6.0e6)
+print(res.report())
+
+# 2. Attached multi-opening array along a BeamSolver (neighbor spacing inferred automatically)
+solver.attach_check(WebCutoutCheck(name="Spar Lightening Holes",
+                                   cutout=CutoutGeometry.circular(diameter=120.0, flange_width_45=6.0),
+                                   positions=[300.0, 600.0, 900.0]))
+```
+
+---
+
 ## Running Tests
 
 ```bash
@@ -158,7 +187,7 @@ pytest -v
 
 ## Documentation
 
-- [THEORY.md](THEORY.md) — beam FEA, CLT, and web buckling theory.
+- [THEORY.md](THEORY.md) — beam FEA, CLT, web buckling, and perforated-web cutout theory.
 - [CHANGELOG.md](CHANGELOG.md) — release history.
 - [AGENTS.md](AGENTS.md) — project-wide conventions (signs, units, `sf`/`mos`, check-module contracts).
 - [examples/README.md](examples/README.md) — runnable examples.
